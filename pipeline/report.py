@@ -3,23 +3,29 @@
 from html import escape
 
 STYLE = """
-body{margin:0;background:#f4f6f6;color:#14181a;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
-header{background:#0b4a50;color:#fff;padding:32px max(4vw,20px)}header.bad{background:#b3261e}
-main{padding:28px max(4vw,20px);display:grid;gap:28px;max-width:1100px}
-h1{margin:0;font-size:34px;line-height:1.1}header p{margin:8px 0 0}h2{margin:0 0 12px;font-size:21px}
-.flow{display:flex;gap:4px;height:58px}.flow div{border-radius:8px;padding:6px 12px;min-width:max-content;line-height:1.25;font-size:14px}
-.flow b{display:block;font-size:19px}.loaded{background:#0b5d63;color:#fff}.replaced{background:#c5dcdd}.rejected{background:#f0b9b4}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:10px 16px;border-top:1px solid #d8dfe0}thead th{border:0;font-size:14px;color:#4c5659}
-.p{color:#0b5d63}.w{color:#8a5a00}.f{color:#b3261e}.p,.w,.f{font-weight:700}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1117);--card:light-dark(#fff,#151b23);--head:light-dark(#f6f8fa,#1c232c);
+--ink:light-dark(#1f2328,#f0f6fc);--soft:light-dark(#59636e,#9198a1);--line:light-dark(#d1d9e0,#3d444d);
+--good:light-dark(#1a7f37,#3fb950);--warn:light-dark(#8a5a00,#d29922);--bad:light-dark(#cf222e,#ff7b72)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header,main{max-width:1100px;box-sizing:border-box;margin:auto;padding:28px max(3vw,20px)}
+header{padding-bottom:0}main{display:grid;gap:28px}
+h1{margin:0;font-size:32px;line-height:1.15;color:var(--good)}.bad h1{color:var(--bad)}
+header p{margin:6px 0 0;color:var(--soft)}h2{margin:0 0 12px;font-size:19px}
+.flow{display:flex;gap:4px;height:58px}.flow div{border-radius:6px;padding:6px 12px;min-width:max-content;line-height:1.25;font-size:14px}
+.flow b{display:block;font-size:19px}.loaded{background:light-dark(#1a7f37,#238636);color:#fff}
+.replaced{background:light-dark(#dfe4e9,#3d444d)}.rejected{background:light-dark(#ffcecb,#8e1519)}
+.table{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 16px;border-top:1px solid var(--line)}
+thead th{border:0;font-size:14px;color:var(--soft);background:var(--head)}
+.p{color:var(--good)}.w{color:var(--warn)}.f{color:var(--bad)}.p,.w,.f{font-weight:600}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
 """
 
 
 def _table(head, rows):
     cells = lambda tag, row: "".join(f"<{tag}>{c}</{tag}>" for c in row)
-    return f"<table><thead><tr>{cells('th', head)}</tr></thead><tbody>" + "".join(
-        f"<tr>{cells('td', r)}</tr>" for r in rows) + "</tbody></table>"
+    return f"<div class='table'><table><thead><tr>{cells('th', head)}</tr></thead><tbody>" + "".join(
+        f"<tr>{cells('td', r)}</tr>" for r in rows) + "</tbody></table></div>"
 
 
 def write_report(con, result, path):

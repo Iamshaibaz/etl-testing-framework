@@ -2,7 +2,10 @@
 
 A small data pipeline with a quality gate, and the tests that prove both work. New data is only published if every important check passes. If one fails, yesterday's good data stays in place.
 
-![The pipeline report: 312 source orders, of which 288 were loaded, 11 replaced and 13 rejected, with all 11 checks passed](docs/report.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
+  <img src="docs/report.png" alt="The pipeline report: 312 source orders, of which 288 were loaded, 11 replaced and 13 rejected, with all 11 checks passed">
+</picture>
 
 ## Run it
 
