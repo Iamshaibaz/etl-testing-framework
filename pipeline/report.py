@@ -3,15 +3,15 @@
 from html import escape
 
 STYLE = """
-body{margin:0;background:#eef0ff;color:#10123a;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
-header{background:#2438e8;color:#fff;padding:32px max(4vw,20px)}header.bad{background:#b3240c}
+body{margin:0;background:#f4f6f6;color:#14181a;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{background:#0b4a50;color:#fff;padding:32px max(4vw,20px)}header.bad{background:#b3261e}
 main{padding:28px max(4vw,20px);display:grid;gap:28px;max-width:1100px}
 h1{margin:0;font-size:34px;line-height:1.1}header p{margin:8px 0 0}h2{margin:0 0 12px;font-size:21px}
 .flow{display:flex;gap:4px;height:58px}.flow div{border-radius:8px;padding:6px 12px;min-width:max-content;line-height:1.25;font-size:14px}
-.flow b{display:block;font-size:19px}.loaded{background:#ffce2b}.replaced{background:#c9d0ff}.rejected{background:#ff8a75}
+.flow b{display:block;font-size:19px}.loaded{background:#0b5d63;color:#fff}.replaced{background:#c5dcdd}.rejected{background:#f0b9b4}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:10px 16px;border-top:1px solid #d3d7f5}thead th{border:0;font-size:14px;color:#4a4d78}
-.p{color:#0b6b3f}.w{color:#8a5a00}.f{color:#b3240c}.p,.w,.f{font-weight:700}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid #d8dfe0}thead th{border:0;font-size:14px;color:#4c5659}
+.p{color:#0b5d63}.w{color:#8a5a00}.f{color:#b3261e}.p,.w,.f{font-weight:700}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
 """
 
