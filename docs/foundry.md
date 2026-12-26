@@ -6,6 +6,7 @@ This project runs on a laptop and has not been deployed to Foundry. The ideas ca
 |:--|:--|
 | `raw`, `work` and `mart` tables | Raw, clean and output datasets |
 | The SQL files in `pipeline/sql` | Transforms, in code or in Pipeline Builder |
+| The functions in `pipeline/spark.py` | Python transforms, which also take and return Spark DataFrames |
 | The checks in `pipeline/checks.py` | Data expectations on a transform's inputs or outputs |
 | `FAIL` blocks publishing | `on_error='FAIL'` stops the build |
 | `WARN` publishes and reports | `on_error='WARN'` lets the build continue, and Data Health handles the warning |

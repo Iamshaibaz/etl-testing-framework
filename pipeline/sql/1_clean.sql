@@ -31,8 +31,9 @@ WITH typed AS (
         -- Whole numbers only: a plain cast would quietly round 1.5 up to 2.
         CASE WHEN regexp_full_match(trim(quantity), '-?[0-9]+') THEN try_cast(quantity AS INTEGER) END AS quantity,
         try_cast(unit_price AS DECIMAL(10, 2))        AS unit_price,
-        -- Blank means no discount. Anything else that isn't a number is an error.
-        try_cast(coalesce(nullif(trim(discount_pct), ''), '0') AS INTEGER) AS discount_pct,
+        -- Blank means no discount. Anything else that isn't a whole number is an error.
+        CASE WHEN coalesce(trim(discount_pct), '') = '' THEN 0
+             WHEN regexp_full_match(trim(discount_pct), '-?[0-9]+') THEN try_cast(discount_pct AS INTEGER) END AS discount_pct,
         lower(trim(status))                           AS status,
         try_cast(updated_at AS TIMESTAMP)             AS updated_at
     FROM raw.orders

@@ -24,8 +24,29 @@ def order(order_id="O1", **changes):
 PRODUCT = {"product_id": "P1", "name": "Trail shoes", "category": "Footwear"}
 
 
+def pytest_addoption(parser):
+    parser.addoption("--engine", choices=["sql", "spark"], default="sql", help="run the pipeline tests on SQL or on PySpark")
+
+
+@pytest.fixture(scope="session")
+def spark_session(request):
+    if request.config.getoption("--engine") == "sql":  # asked for by name, a missing Spark is an error
+        pytest.importorskip("pyspark", reason="PySpark is optional: pip install -r requirements-spark.txt")
+    from pipeline.spark import start
+    session = start()
+    yield session
+    session.stop()
+
+
+@pytest.fixture(scope="session")
+def spark(request):
+    """The Spark session when the tests run with --engine spark, otherwise None."""
+    return request.getfixturevalue("spark_session") if request.config.getoption("--engine") == "spark" else None
+
+
 class Shop:
-    def __init__(self, tmp_path):
+    def __init__(self, tmp_path, spark=None):
+        self.spark = spark
         self.source = tmp_path / "source"
         self.sql = tmp_path / "sql"
         shutil.copytree(SQL_DIR, self.sql)
@@ -46,12 +67,14 @@ class Shop:
             self.write(day, "orders", orders)
             self.write(day, "customers", customers or [customer()])
             self.write(day, "products", [PRODUCT])
-        return run_day(self.con, self.source / day, self.sql)
+        return run_day(self.con, self.source / day, self.sql, self.spark)
 
     def query(self, sql):
         return self.con.execute(sql).fetchall()
 
     def plant_bug(self, file, old, new):
+        if self.spark:
+            pytest.skip("this bug goes into the SQL; the Spark ones are in test_6_spark.py")
         path = self.sql / file
         text = path.read_text(encoding="utf-8")
         assert text.count(old) == 1, f"expected one match for: {old}"
@@ -59,7 +82,7 @@ class Shop:
 
 
 @pytest.fixture
-def shop(tmp_path):
-    s = Shop(tmp_path)
+def shop(tmp_path, spark):
+    s = Shop(tmp_path, spark)
     yield s
     s.con.close()

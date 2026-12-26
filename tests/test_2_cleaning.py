@@ -18,6 +18,7 @@ from tests.conftest import DAY1, order
     ({"unit_price": "-1"}, "bad price"),
     ({"discount_pct": "101"}, "bad discount"),
     ({"discount_pct": "ten"}, "bad discount"),
+    ({"discount_pct": "7.5"}, "bad discount"),
     ({"status": "lost"}, "unknown status"),
     ({"status": ""}, "unknown status"),
     ({"updated_at": "yesterday"}, "bad update time"),

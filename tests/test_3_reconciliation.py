@@ -1,6 +1,6 @@
 """Does the target match the source? The sample files are counted again here in plain Python,
 
-sharing no code with the pipeline, so a mistake in the SQL can't hide in the test as well.
+sharing no code with the pipeline, so a mistake in the SQL or in Spark can't hide in the test as well.
 """
 
 import csv
@@ -17,9 +17,9 @@ BROKEN = {"-2", "2026-13-40", "C999", "", "free"}
 
 
 @pytest.fixture(scope="module")
-def loaded():
+def loaded(spark):
     con = connect()
-    results = [run_day(con, folder) for folder in sorted(SOURCE.iterdir())]
+    results = [run_day(con, folder, spark=spark) for folder in sorted(SOURCE.iterdir())]
     yield con, results
     con.close()
 

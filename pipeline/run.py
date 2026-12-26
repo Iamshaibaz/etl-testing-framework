@@ -2,6 +2,7 @@
 
     python -m pipeline.run                  start fresh and load every day in data/source, oldest first
     python -m pipeline.run --day 2026-01-06 one day (safe to run again)
+    python -m pipeline.run --engine spark   build the tables with PySpark instead of SQL
 """
 
 import argparse
@@ -79,11 +80,16 @@ def publish(con):
         raise
 
 
-def run_day(con, folder, sql_dir=SQL_DIR):
+def run_day(con, folder, sql_dir=SQL_DIR, spark=None):
+    """Load one day, build the tables with SQL (or with Spark, if given a session), check them, publish them."""
     folder = Path(folder)
     day = date.fromisoformat(folder.name).isoformat()
     warnings = load_raw(con, folder, day)
-    transform(con, sql_dir)
+    if spark:
+        from pipeline import spark as spark_engine  # only needed, and only installed, for Spark runs
+        spark_engine.transform(con, spark)
+    else:
+        transform(con, sql_dir)
     checks = run_checks(con)
     ok = not any(r.blocks for r in checks)
     if ok:
@@ -103,6 +109,7 @@ def main(argv=None):
     parser.add_argument("--source", type=Path, default=ROOT / "data" / "source")
     parser.add_argument("--output", type=Path, default=ROOT / "output")
     parser.add_argument("--day", help="one folder name, such as 2026-01-06")
+    parser.add_argument("--engine", choices=["sql", "spark"], default="sql", help="what builds the tables")
     args = parser.parse_args(argv)
 
     folders = [args.source / args.day] if args.day else sorted(p for p in args.source.iterdir() if p.is_dir())
@@ -110,11 +117,15 @@ def main(argv=None):
     database = args.output / "shop.duckdb"
     if not args.day:
         database.unlink(missing_ok=True)
+    spark = None
+    if args.engine == "spark":
+        from pipeline.spark import start
+        spark = start()
     con = connect(database)
     try:
         for folder in folders:
             try:
-                result = run_day(con, folder)
+                result = run_day(con, folder, spark=spark)
             except ContractError as error:
                 print(f"{folder.name}  STOPPED    {error}")
                 return 1
@@ -131,6 +142,8 @@ def main(argv=None):
                 return 1
     finally:
         con.close()
+        if spark:
+            spark.stop()
     print(f"Report: {args.output / 'report.html'}")
     return 0
 
